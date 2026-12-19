@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Taxi fare replay · Rayyan Ali</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #152a38;
+        background: #f3f5f7;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: auto;
+        padding: 26px 4vw 48px;
+      }
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      nav {
+        justify-content: space-between;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #cdd6df;
+      }
+      a {
+        color: #095e6d;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      small,
+      nav b {
+        font:
+          600 12px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: #117365;
+      }
+      header {
+        margin: 34px 0 26px;
+      }
+      h1 {
+        font-size: clamp(32px, 4.3vw, 52px);
+        letter-spacing: -0.045em;
+        line-height: 1.07;
+        margin: 10px 0 14px;
+      }
+      p {
+        max-width: 78ch;
+        margin: 9px 0;
+        color: #496070;
+      }
+      section,
+      article {
+        background: white;
+        padding: clamp(14px, 2vw, 26px);
+        border: 1px solid #dde4e9;
+        border-radius: 16px;
+        margin: 14px 0;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.02em;
+        margin: 6px 0 14px;
+      }
+      label {
+        flex: 1;
+        min-width: 165px;
+        display: grid;
+        gap: 7px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        accent-color: #087e71;
+        max-width: 100%;
+        min-width: 0;
+      }
+      input:not([type="range"]),
+      button,
+      select {
+        padding: 10px 13px;
+        border: 1px solid #cbd8de;
+        background: white;
+        color: inherit;
+        border-radius: 8px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #e7f6f3;
+      }
+      input[type="range"] {
+        width: 100%;
+      }
+      .stats,
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+        gap: 12px;
+        margin: 18px 0;
+      }
+      .stats div {
+        background: #e8f5f2;
+        color: #175950;
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .stats strong {
+        display: block;
+        font-size: 26px;
+        letter-spacing: -0.04em;
+      }
+      canvas {
+        width: 100%;
+        border-radius: 8px;
+        image-rendering: pixelated;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      footer,
+      details {
+        margin: 18px 0;
+        color: #496070;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+      }
+      #error {
+        color: #982c36;
+      }
+      table {
+        width: 100%;
+        text-align: left;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 8px;
+        border-bottom: 1px solid #e8ecee;
+      }
+      output {
+        color: #087e71;
+      }
+      #panel {
+        overflow: auto;
+      }
+      img {
+        max-width: 100%;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      @media (max-width: 540px) {
+        .stats,
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stats strong {
+          font-size: 21px;
+        }
+        table {
+          font-size: 12px;
+        }
+        th,
+        td {
+          padding: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <b>Rayyan Ali &nbsp; / &nbsp; ML Lab</b
+        ><a href="https://github.com/sydrayyanasif/streaming-ml-platform"
+          >View on GitHub ↗</a
+        >
+      </nav>
+      <header>
+        <small>Online learning</small>
+        <h1>Taxi fare replay</h1>
+        <p>
+          Replay a month’s sample of New York taxi trips. Compare a model that
+          learns after each batch with a fixed median fare.
+        </p>
+      </header>
+      <section>
+        <div class="row">
+          <label
+            >Through batch <output id="batch"></output
+            ><input type="range" id="n" min="2" value="47" max="47" /></label
+          ><label
+            >Shift alert threshold <output id="cut"></output
+            ><input id="t" type="range" min="0" max="2" step=".01" value=".25"
+          /></label>
+        </div>
+        <div id="error" role="alert"></div>
+        <div id="stats" class="stats"></div>
+        <div id="panel"></div>
+      </section>
+      <h2>How to read this experiment</h2>
+      <p>
+        The dashboard replays saved predictions on completed trips. The first
+        1,000 valid trips set the baseline. Shift measures the change in mean
+        distance relative to the initial standard deviation. Distance and
+        duration are known at drop-off.
+      </p>
+      <details>
+        <summary>Reference results</summary>
+        <img
+          loading="lazy"
+          src="comparison.png"
+          alt="Offline experiment results"
+        />
+      </details>
+      <footer>
+        Runs in your browser ·
+        <a href="https://github.com/sydrayyanasif/streaming-ml-platform#readme"
+          >Methods and limitations ↗</a
+        >
+      </footer>
+    </main>
+    <script src="data.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        fmt = (n) => n.toFixed(3),
+        sum = (a) => a.reduce((x, y) => x + y, 0);
+      function stats(obj) {
+        $("stats").innerHTML = Object.entries(obj)
+          .map(([k, v]) => "<div>" + k + "<strong>" + v + "</strong></div>")
+          .join("");
+      }
+      function chart(lines, top) {
+        const colors = ["#087e71", "#e38a35", "#5264ab"];
+        let svg =
+          '<svg viewBox="0 0 770 258" role="img" aria-label="Line plot">';
+        for (let i = 0; i <= 4; i++) {
+          let y = 218 - i * 50;
+          svg +=
+            '<path stroke="#e0e6eb" d="M62 ' +
+            y +
+            'H750"/><text x="4" y="' +
+            (y + 5) +
+            '" fill="#526579">' +
+            ((i * top) / 4).toFixed(2) +
+            "</text>";
+        }
+        Object.entries(lines).forEach(([key, a], i) => {
+          let pts = a
+            .map(
+              (v, j) =>
+                62 +
+                (688 * j) / Math.max(1, a.length - 1) +
+                "," +
+                (218 - (v * 200) / top),
+            )
+            .join(" ");
+          svg +=
+            '<polyline points="' +
+            pts +
+            '" stroke="' +
+            colors[i] +
+            '" fill="none" stroke-width="3"/><text x="' +
+            (62 + i * 222) +
+            '" y="247" fill="' +
+            colors[i] +
+            '">● ' +
+            key +
+            "</text>";
+        });
+        return svg + "</svg>";
+      }
+      window.addEventListener(
+        "error",
+        (e) => ($("error").textContent = e.message),
+      );
+      window.addEventListener(
+        "unhandledrejection",
+        (e) => ($("error").textContent = String(e.reason)),
+      );
+      function draw() {
+        let n = +$("n").value,
+          t = +$("t").value,
+          d = rows.slice(0, n),
+          count = sum(d.map((r) => r.count)),
+          avg = (k) => sum(d.map((r) => r.count * r[k])) / count;
+        $("batch").value = n;
+        $("cut").value = t.toFixed(2);
+        stats({
+          "Trips scored": count.toLocaleString("en-US"),
+          "Model MAE": "$" + avg("MAE").toFixed(2),
+          "Median MAE": "$" + avg("median_MAE").toFixed(2),
+          "Drift alerts": d.filter((r) => r.drift > t).length,
+        });
+        $("panel").innerHTML =
+          "<h2>Fare error by batch · USD</h2>" +
+          chart(
+            {
+              "Online model": d.map((r) => r.MAE),
+              "Fixed median": d.map((r) => r.median_MAE),
+            },
+            Math.ceil(Math.max(...d.flatMap((r) => [r.MAE, r.median_MAE]))),
+          ) +
+          "<h2>Distance shift · standard deviations</h2>" +
+          chart(
+            { Shift: d.map((r) => r.drift), "Alert threshold": d.map(() => t) },
+            Math.max(1, t, ...d.map((r) => r.drift)),
+          ) +
+          "<p>Showing batches 1–" +
+          n +
+          " in drop-off order.</p>";
+      }
+      document.oninput = draw;
+      draw();
+    </script>
+  </body>
+</html>
