@@ -1,5 +1,7 @@
 # Taxi fare replay
 
+[**Open live demo**](https://sydrayyanasif.github.io/streaming-ml-platform/) · Move through the stored batch results and change the distance-shift alert threshold.
+
 Can an online model estimate a completed trip’s metered fare before the fare arrives?
 
 The online model averaged **$1.76 MAE** against **$12.58** for the fixed median. Of 50,000 source rows, 47,543 passed quality checks. The first 1,000 valid trips initialise both models. The remaining 46,543 are scored before each update.
