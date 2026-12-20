@@ -1,0 +1,317 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    15px/1.45 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+:root {
+  accent-color: var(--hot);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button,
+a,
+select,
+input[type="range"] {
+  cursor: pointer;
+}
+button,
+select,
+input {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 9px 14px;
+  border-radius: 7px;
+}
+input[type="range"] {
+  width: 100%;
+  padding: 0;
+  margin: 10px 0;
+}
+button:hover,
+select:hover {
+  border-color: var(--hot);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+button[aria-pressed="true"],
+.cta {
+  background: var(--hot);
+  color: var(--on, #08111d);
+  border-color: transparent;
+  font-weight: 650;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.16;
+}
+h1 {
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: 18px;
+}
+small,
+.muted {
+  color: var(--sub);
+}
+.row,
+header,
+nav,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.between,
+header,
+footer {
+  justify-content: space-between;
+}
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+b,
+strong,
+output {
+  font-variant-numeric: tabular-nums;
+}
+output {
+  color: var(--hot);
+}
+.mono,
+small {
+  font:
+    12px/1.5 Consolas,
+    monospace;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+td,
+th {
+  padding: 11px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--sub);
+  font-weight: 500;
+}
+.scroll {
+  overflow: auto;
+}
+.scroll table {
+  white-space: nowrap;
+}
+#error:not(:empty) {
+  position: fixed;
+  bottom: 12px;
+  left: 3%;
+  right: 3%;
+  background: #77162c;
+  color: white;
+  padding: 15px;
+  z-index: 10;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 3px;
+}
+footer {
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+[hidden] {
+  display: none !important;
+}
+* {
+  min-width: 0;
+}
+:root {
+  --bg: #0e1011;
+  --card: #171a1b;
+  --ink: #f5f7ef;
+  --line: #303538;
+  --hot: #d3f95f;
+  --sub: #9faaa7;
+  color-scheme: dark;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 5%;
+}
+header strong {
+  font-size: 21px;
+  letter-spacing: -1px;
+}
+.mark {
+  background: var(--hot);
+  color: black;
+  font-size: 20px;
+  padding: 0 7px;
+  transform: skew(-12deg);
+}
+main {
+  width: min(92%, 1350px);
+  margin: 28px auto;
+}
+h1 {
+  font-size: 32px;
+}
+nav {
+  margin: 18px 0;
+}
+#n {
+  flex: 1;
+  min-width: 90px;
+}
+#at {
+  font:
+    15px Consolas,
+    monospace;
+}
+article,
+section {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 9px;
+}
+section {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+section div {
+  padding: 17px 21px;
+  border-right: 1px solid var(--line);
+}
+section b {
+  font:
+    600 30px/1.4 Consolas,
+    monospace;
+  display: block;
+}
+section div:nth-child(2) b,
+i {
+  color: var(--hot);
+}
+article {
+  padding: 19px;
+  margin-top: 15px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.72fr 1fr;
+  gap: 15px;
+}
+label,
+p {
+  color: var(--sub);
+  font-size: 13px;
+}
+p {
+  margin: 6px 0 14px;
+}
+em,
+.alert {
+  color: #ff9f58;
+}
+svg {
+  width: 100%;
+}
+#plot svg {
+  cursor: crosshair;
+}
+#read {
+  color: var(--hot);
+  margin-top: 8px;
+}
+.scroll {
+  max-height: 260px;
+}
+table {
+  font:
+    14px Consolas,
+    monospace;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+#bars {
+  margin: 22px 0;
+}
+td:last-child {
+  color: var(--hot);
+}
+@media (max-width: 830px) {
+  .layout {
+    display: block;
+  }
+  section {
+    grid-template-columns: 1fr 1fr;
+  }
+  section div {
+    padding: 10px;
+  }
+  section b {
+    font-size: 22px;
+  }
+  article {
+    padding: 12px;
+  }
+  #plot {
+    overflow: auto;
+  }
+  #plot svg {
+    min-width: 470px;
+  }
+  nav {
+    gap: 5px;
+  }
+  button,
+  select {
+    padding: 7px 10px;
+  }
+  header small {
+    display: none;
+  }
+}

@@ -1,6 +1,10 @@
 # Taxi fare replay
 
-[**Open live demo**](https://sydrayyanasif.github.io/streaming-ml-platform/) · Move through the stored batch results and change the distance-shift alert threshold.
+[**Open live demo**](https://sydrayyanasif.github.io/streaming-ml-platform/) · [Watch the walkthrough](https://sydrayyanasif.github.io/media/streaming-ml-platform.mp4)
+
+Pause the replay or drag the timeline to inspect one batch. Filter the log to show alerts and download the results as CSV. The replay uses recorded predictions from historical trips.
+
+![Fare error and distance drift during a taxi trip replay](docs/preview.png)
 
 Can an online model estimate a completed trip’s metered fare before the fare arrives?
 
