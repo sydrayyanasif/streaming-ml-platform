@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Farecast · Benchmark</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 960px;
+        padding: 30px 5% 80px;
+        background: #111b17;
+        color: #fafafa;
+        font: 17px/1.6 system-ui;
+      }
+      nav,
+      section,
+      header {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      nav {
+        padding-bottom: 20px;
+        border-bottom: 1px solid #ffffff40;
+      }
+      a,
+      small {
+        color: #b3ed68;
+      }
+      a {
+        text-underline-offset: 4px;
+      }
+      small {
+        display: block;
+        margin-top: 44px;
+        text-transform: uppercase;
+        font: 600 13px monospace;
+        letter-spacing: 2px;
+      }
+      h1 {
+        font-size: clamp(33px, 5vw, 62px);
+        line-height: 1.07;
+        letter-spacing: -0.04em;
+        margin: 15px 0;
+      }
+      p {
+        max-width: 68ch;
+        color: #e2e6ea;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 0;
+      }
+      article {
+        padding: clamp(14px, 3vw, 30px);
+        border: 1px solid #ffffff30;
+        background: #ffffff08;
+        border-radius: 18px;
+        margin: 35px 0;
+      }
+      select {
+        font: inherit;
+        max-width: 100%;
+        padding: 7px 10px;
+        border-radius: 7px;
+      }
+      #chart {
+        margin: 22px 0 30px;
+        font: 15px/1.6 monospace;
+      }
+      b {
+        float: right;
+        color: #b3ed68;
+      }
+      .track {
+        background: #ffffff16;
+        margin: 4px 0 14px;
+        border-radius: 6px;
+      }
+      i {
+        height: 10px;
+        display: block;
+        background: #b3ed68;
+        border-radius: 6px;
+      }
+      ol {
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        list-style: none;
+        counter-reset: stage;
+      }
+      li {
+        padding: 14px;
+        background: #ffffff0e;
+        font-size: 15px;
+      }
+      li:before {
+        counter-increment: stage;
+        content: counter(stage, decimal-leading-zero) " → ";
+        color: #b3ed68;
+        display: block;
+      }
+      @media (max-width: 560px) {
+        ol {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        body {
+          font-size: 16px;
+        }
+        #chart {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav><strong>Farecast</strong><a href="./">← Open demo</a></nav>
+    <small>Benchmark study</small>
+    <h1>How often should the model update?</h1>
+    <p>
+      Updating every 250 trips cut mean absolute error from $2.04 to $1.71
+      compared with updating every 4,000 trips.
+    </p>
+    <article>
+      <header>
+        <h2>Compare results</h2>
+        <select id="metric" aria-label="Metric">
+          <option value="0">MAE in dollars</option>
+          <option value="1">95th percentile error</option>
+          <option value="2">First 4,000 MAE</option>
+          <option value="3">Last 4,000 MAE</option>
+        </select>
+      </header>
+      <div id="chart" aria-live="polite"></div>
+      <section>
+        <a href="benchmark.csv" download>Download CSV ↓</a
+        ><a
+          href="https://github.com/sydrayyanasif/streaming-ml-platform/blob/main/benchmark.py"
+          >View Python code ↗</a
+        >
+      </section>
+    </article>
+    <h2>How the experiment works</h2>
+    <ol>
+      <li>Taxi parquet</li>
+      <li>Filter and sort</li>
+      <li>Fit first 1,000</li>
+      <li>Predict next block</li>
+      <li>Score errors</li>
+      <li>Update SGD</li>
+    </ol>
+    <p>
+      Each policy starts with the same 1,000 trips from the January 2024 NYC
+      yellow taxi sample. Predict each block before fitting on it. All four
+      policies face the same 46,543 completed trips in drop-off order. Frozen
+      uses the initial fit throughout.
+    </p>
+    <h2>Interpreting the result</h2>
+    <p>
+      The first 4,000 predictions explain much of the gap. The slower policy
+      still uses its initial fit for that entire block. In the final 4,000
+      predictions it narrowly beats the faster policy. The experiment measures
+      one historical sample and excludes update cost.
+    </p>
+    <section>
+      <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page"
+        >NYC Taxi and Limousine Commission ↗</a
+      ><a
+        href="https://github.com/sydrayyanasif/streaming-ml-platform#reproduce-the-benchmark"
+        >Reproduce this study</a
+      >
+    </section>
+    <script>
+      const [labels, results] = [
+          ["Frozen", "Every 250", "Every 1000", "Every 4000"],
+          [
+            [12.417447, 50.27686, 6.441771, 18.406474],
+            [1.705127, 4.934435, 3.079948, 2.430527],
+            [1.757895, 5.424843, 3.573115, 2.462423],
+            [2.043797, 7.993159, 6.441771, 2.402799],
+          ],
+        ],
+        select = document.querySelector("#metric"),
+        chart = document.querySelector("#chart");
+      function draw() {
+        const values = results.map((r) => r[+select.value]),
+          max = Math.max(1, ...values);
+        chart.replaceChildren();
+        labels.forEach((label, i) => {
+          const line = document.createElement("div"),
+            b = document.createElement("b"),
+            track = document.createElement("div"),
+            bar = document.createElement("i");
+          b.textContent = values[i].toFixed(3);
+          line.append(b, label);
+          track.className = "track";
+          bar.style.width = (values[i] / max) * 100 + "%";
+          track.append(bar);
+          chart.append(line, track);
+        });
+      }
+      select.onchange = draw;
+      draw();
+    </script>
+  </body>
+</html>
