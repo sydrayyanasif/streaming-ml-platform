@@ -32,7 +32,11 @@ function csv(name, arr) {
   save(name + ".csv", url);
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
-let timer, shown;
+const total = rows.length,
+  last = Math.max(1, total - 1);
+$("n").max = total;
+$("n").value = total;
+let timer, shown, visible;
 const usd = (v) => "$" + v.toFixed(2);
 function point(r) {
   $("read").textContent =
@@ -53,7 +57,7 @@ function draw() {
     avg = (k) => sum(d.map((r) => r.count * r[k])) / count,
     alerts = d.filter((r) => r.drift > t),
     base = $("base").checked;
-  $("at").textContent = n + " / 47";
+  $("at").textContent = n + " / " + total;
   $("cut").value = t.toFixed(2) + " σ";
   $("stats").innerHTML = Object.entries({
     "TRIPS SCORED": count.toLocaleString("en-US"),
@@ -69,7 +73,7 @@ function draw() {
         ...d.map((r) => (base ? Math.max(r.MAE, r.median_MAE) : r.MAE)),
       ) / 4,
     ) * 4;
-  const x = (i) => 40 + (i * 628) / 46,
+  const x = (i) => 40 + (i * 628) / last,
     y = (v) => 207 - (v / top) * 190;
   let s =
     '<svg viewBox="0 0 690 241" font-family="monospace" fill="#97a7a6" font-size="13">';
@@ -84,7 +88,9 @@ function draw() {
       v +
       "</text>";
   }
-  for (let i of [0, 9, 19, 29, 39, 46])
+  for (let i of new Set(
+    Array.from({ length: 6 }, (_, i) => Math.round(((total - 1) * i) / 5)),
+  ))
     s += '<text x="' + (x(i) - 4) + '" y="231">' + (i + 1) + "</text>";
   for (const k of base ? ["median_MAE", "MAE"] : ["MAE"]) {
     let pts = d.map((r, j) => x(j) + "," + y(r[k])).join(" "),
@@ -117,10 +123,12 @@ function draw() {
       .map(
         (r, i) =>
           '<rect x="' +
-          i * 8 +
+          i * (376 / total) +
           '" y="' +
           (122 - (118 * r.drift) / peak) +
-          '" width="5.7" height="' +
+          '" width="' +
+          268 / total +
+          '"  height="' +
           (118 * r.drift) / peak +
           '" fill="' +
           (r.drift > t ? "#ff9f58" : "#83ab9d") +
@@ -134,8 +142,13 @@ function draw() {
     '<path d="M0 ' +
     (122 - (118 * t) / peak) +
     'H376" stroke="#f6faff" stroke-dasharray="4 3"/></svg>';
+  visible = $("filter").checked ? alerts : d;
+  $("export").textContent = $("filter").checked
+    ? "↓ Export alerts"
+    : "↓ Export batches";
+  $("export").disabled = !visible.length;
   $("log").innerHTML =
-    ($("filter").checked ? alerts : d)
+    visible
       .slice()
       .reverse()
       .map(
@@ -159,16 +172,16 @@ function draw() {
 function stop() {
   clearInterval(timer);
   timer = null;
-  $("play").textContent = +$("n").value === 47 ? "▶ Replay" : "▶ Play";
+  $("play").textContent = +$("n").value === total ? "▶ Replay" : "▶ Play";
 }
 function play() {
-  if (+$("n").value === 47) $("n").value = 1;
+  if (+$("n").value === total) $("n").value = 1;
   draw();
   $("play").textContent = "Ⅱ Pause";
   timer = setInterval(() => {
     $("n").stepUp();
     draw();
-    if (+$("n").value === 47) stop();
+    if (+$("n").value === total) stop();
   }, +$("speed").value);
 }
 $("play").onclick = () => (timer ? stop() : play());
@@ -192,9 +205,9 @@ function batch(e) {
   return Math.max(
     0,
     Math.min(
-      46,
+      last,
       Math.round(
-        ((((e.clientX - box.left) * 690) / box.width - 40) * 46) / 628,
+        ((((e.clientX - box.left) * 690) / box.width - 40) * last) / 628,
       ),
     ),
   );
@@ -205,6 +218,10 @@ $("plot").onclick = (e) => jump(batch(e) + 1);
 $("export").onclick = () =>
   csv(
     "fare-replay",
-    shown.map((r) => ({ ...r, alert: r.drift > +$("t").value })),
+    visible.map((r) => ({
+      ...r,
+      threshold: +$("t").value,
+      alert: r.drift > +$("t").value,
+    })),
   );
 draw();

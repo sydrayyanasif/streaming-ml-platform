@@ -50,6 +50,7 @@ const server = http.createServer((req, res) => {
     const download = async (id) => {
       const [d] = await Promise.all([p.waitForEvent("download"), p.click(id)]);
       assert(fs.statSync(await d.path()).size > 50);
+      return fs.readFileSync(await d.path(), "utf8");
     };
     async function widths() {
       for (let width of [390, 320, 800, 1240]) {
@@ -74,7 +75,14 @@ const server = http.createServer((req, res) => {
     await p.uncheck("#base");
     await p.fill("#t", "1.8");
     await p.check("#filter");
-    await download("#export");
+    await p.fill("#t", "0.25");
+    const csv = await download("#export");
+    const lines = csv.trim().split("\n").slice(1);
+    assert.equal(lines.length, await p.locator("#log tr").count());
+    assert(lines.every((line) => line.endsWith(",true")));
+    await p.fill("#n", "1");
+    await p.fill("#t", "1.8");
+    assert(await p.isDisabled("#export"));
     await widths();
     assert.equal(await p.innerText("#error"), "");
     await p.locator('a[href="benchmark.html"]').first().click();

@@ -57,6 +57,27 @@ def features(df):
 
 
 def replay(df, db, batch=1000):
+    """Publish a complete run atomically. Preserve the prior snapshot on error."""
+    if batch <= 0:
+        raise ValueError("Batch must be positive")
+    clean = df[valid(df)]
+    if len(clean) <= batch:
+        raise ValueError("Need more valid trips than one batch")
+    if not clean.index.is_unique or not pd.api.types.is_integer_dtype(clean.index):
+        raise ValueError("Trip IDs must be unique integers")
+    db.execute("SAVEPOINT publish_replay")
+    try:
+        db.execute("DROP TABLE IF EXISTS events")
+        result = _write_run(clean, db, batch)
+    except BaseException:
+        db.execute("ROLLBACK TO publish_replay")
+        raise
+    finally:
+        db.execute("RELEASE publish_replay")
+    return result
+
+
+def _write_run(clean, db, batch):
     db.execute(
         "CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, batch INTEGER, fare REAL, prediction REAL, version INTEGER)"
     )
@@ -64,7 +85,6 @@ def replay(df, db, batch=1000):
         loss="huber", epsilon=4, learning_rate="constant", eta0=0.003, random_state=42
     )
     results = []
-    clean = df[valid(df)]
     for v, start in enumerate(range(0, len(clean), batch)):
         block = clean.iloc[start : start + batch]
         X, y = features(block), block.fare.to_numpy()
@@ -75,14 +95,13 @@ def replay(df, db, batch=1000):
         else:
             pred = model.predict(X)
             drift = abs(block.miles.mean() - reference) / sigma
-            with db:
-                db.executemany(
-                    "INSERT OR REPLACE INTO events VALUES(?,?,?,?,?)",
-                    [
-                        (int(i), v, float(t), float(p), v)
-                        for i, t, p in zip(block.index, y, pred)
-                    ],
-                )
+            db.executemany(
+                "INSERT INTO events VALUES(?,?,?,?,?)",
+                [
+                    (int(i), v, float(t), float(p), v)
+                    for i, t, p in zip(block.index, y, pred)
+                ],
+            )
             results.append(
                 dict(
                     batch=v,
@@ -102,7 +121,6 @@ def run(path=None):
     df = load(path)
     Path("runs").mkdir(exist_ok=True)
     with sqlite3.connect("runs/replay.sqlite") as db:
-        db.execute("DROP TABLE IF EXISTS events")
         out = replay(df, db)
     out.to_csv("scores.csv", index=False)
     print(

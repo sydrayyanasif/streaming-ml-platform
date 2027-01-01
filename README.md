@@ -88,3 +88,5 @@ The browser workflow uses Playwright to exercise the demo, review mobile widths,
 Copyright © 2026 Syed Rayyan Ali. No open-source license has been granted for the original code. Third-party materials retain their respective terms.
 
 The trip records come from the [NYC Taxi and Limousine Commission](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). The repository publishes aggregate errors. The original parquet is downloaded separately.
+
+After a benchmark rerun, use `python test_report.py` to refresh the chart and review the written conclusions. The unit suite checks the displayed values against the CSV.
